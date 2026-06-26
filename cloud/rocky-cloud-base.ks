@@ -1,9 +1,8 @@
-text
 lang en_US.UTF-8
 keyboard us
-timezone UTC --isUtc
+timezone UTC
 # Disk
-auth --enableshadow --passalgo=sha512
+#auth --enableshadow --passalgo=sha512
 selinux --enforcing
 firewall --enabled --service=ssh
 firstboot --disable
@@ -14,4 +13,5 @@ network  --hostname=localhost.localdomain
 services --disabled="kdump" --enabled="NetworkManager,sshd,rsyslog,chronyd,cloud-init,cloud-init-local,cloud-config,cloud-final,rngd"
 rootpw --iscrypted thereisnopasswordanditslocked
 url --url https://download.rockylinux.org/stg/rocky/8/BaseOS/$basearch/os/
+repo --name="AppStream" --baseurl="https://download.rockylinux.org/stg/rocky/8/AppStream/$basearch/os/"
 shutdown

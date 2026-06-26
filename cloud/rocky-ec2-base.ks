@@ -10,14 +10,21 @@ passwd -l root
 
 # Attempting to force legacy BIOS boot if we boot from UEFI
 # This was backported from our 9 kickstarts to address some issues.
+
+# Livemedia creator aarch64 VMs use /dev/vda, other arches seem to use /dev/sda:
+export DISK=sda
+if [[ "$(uname -m)" == "aarch64" ]]; then
+  export DISK=vda
+fi
+
 if [ "$(arch)" = "x86_64" ]; then
   dnf install grub2-pc-modules grub2-pc -y
-  grub2-install --target=i386-pc /dev/vda
+  grub2-install --target=i386-pc /dev/${DISK}
   grub2-mkconfig -o /boot/grub2/grub.cfg --no-grubenv-update
 fi
 
 # Ensure that the pmbr_boot flag is off
-parted /dev/vda disk_set pmbr_boot off
+parted /dev/${DISK} disk_set pmbr_boot off
 
 # setup systemd to boot to the right runlevel
 rm -f /etc/systemd/system/default.target
