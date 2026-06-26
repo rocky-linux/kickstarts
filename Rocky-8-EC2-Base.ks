@@ -32,6 +32,11 @@ part prepboot --asprimary --fstype="biosboot" --onpart=sda3 --size=4
 part biosboot --asprimary --fstype="biosboot" --onpart=sda4 --size=1
 part / --fstype="xfs" --grow --onpart=sda5 --size=10000 --mkfsoptions="-m bigtime=0,inobtcount=0"
 
+%post --erroronfail
+# No password auth by default across all clouds
+sed -i 's/^\(PasswordAuthentication\) yes$/\1 no/' /etc/ssh/sshd_config
+%end
+
 %pre
 # Livemedia creator aarch64 VMs use /dev/vda, other arches seem to use /dev/sda:
 export DISK=sda

@@ -15,3 +15,8 @@ rootpw --iscrypted thereisnopasswordanditslocked
 url --url https://download.rockylinux.org/stg/rocky/8/BaseOS/$basearch/os/
 repo --name="AppStream" --baseurl="https://download.rockylinux.org/stg/rocky/8/AppStream/$basearch/os/"
 shutdown
+
+%post --erroronfail
+# No password auth by default across all clouds
+sed -i 's/^\(PasswordAuthentication\) yes$/\1 no/' /etc/ssh/sshd_config
+%end

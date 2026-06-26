@@ -34,6 +34,11 @@ part pv.01 --grow --onpart=sda5 --size=10000
 volgroup rocky pv.01
 logvol / --grow --size=8000 --mkfsoptions="-m bigtime=0,inobtcount=0" --name=root --vgname=rocky
 
+%post --erroronfail
+# No password auth by default across all clouds
+sed -i 's/^\(PasswordAuthentication\) yes$/\1 no/' /etc/ssh/sshd_config
+%end
+
 %pre
 # Livemedia creator aarch64 VMs use /dev/vda, other arches seem to use /dev/sda:
 export DISK=sda
