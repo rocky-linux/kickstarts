@@ -65,15 +65,21 @@ parted /dev/${DISK} mkpart primary xfs 1106MiB 100%
 passwd -d root
 passwd -l root
 
+# Livemedia creator aarch64 VMs use /dev/vda, other arches seem to use /dev/sda:
+export DISK=sda
+if [[ "$(uname -m)" == "aarch64" ]]; then
+  export DISK=vda
+fi
+
 # Attempting to force legacy BIOS boot if we boot from UEFI
 # This was backported from our 9 kickstarts to address some issues.
 if [ "$(arch)" = "x86_64" ]; then
   dnf install grub2-pc-modules grub2-pc -y
-  grub2-install --target=i386-pc /dev/vda
+  grub2-install --target=i386-pc /dev/${DISK}
 fi
 
 # Ensure that the pmbr_boot flag is off
-parted /dev/vda disk_set pmbr_boot off
+parted /dev/${DISK} disk_set pmbr_boot off
 
 ###
 # Common Cloud Tweaks
