@@ -62,6 +62,14 @@ parted /dev/${DISK} mkpart primary xfs 1106MiB 100%
 %end
 
 %post --erroronfail
+# Change serial console on aarch64 - Azure expects ttyAMA0
+if [ "$(arch)" = "aarch64" ]; then
+  sed -i 's/ttyS0/ttyAMA0/g' /etc/default/grub
+  grub2-mkconfig -o /boot/efi/EFI/rocky/grub.cfg
+fi
+%end
+
+%post --erroronfail
 passwd -d root
 passwd -l root
 

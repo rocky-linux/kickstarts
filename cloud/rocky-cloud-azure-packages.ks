@@ -60,3 +60,11 @@ WALinuxAgent
 hyperv-daemons
 
 %end
+
+%post --erroronfail
+# Change serial console on aarch64 - Azure expects ttyAMA0
+if [ "$(arch)" = "aarch64" ]; then
+  sed -i 's/ttyS0/ttyAMA0/g' /etc/default/grub
+  grub2-mkconfig -o /boot/efi/EFI/rocky/grub.cfg
+fi
+%end

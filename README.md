@@ -71,3 +71,41 @@ set it up like so:
 
 With the example above, all of the results will appear in
 `/var/lib/mock/rocky-8-x86_64/root/var/lmc`.
+
+### Note on disk names
+The default kickstarts are set to build for x86_64.  Aarch64 builds have a quirk:  you must change the `--onpart=sdaX` to `--onpart=vdaX` for all partitions.
+
+sda1 becomes vda1 , sda2 becomes vda2, etc.  This is because livemediacreator uses different disk controllers depending on qemu build architecture by default.
+
+All other parts of the kickstart should account for this with logic detecting x86_64 or aarch64.  But the `--onpart=` sections must be edited manually.
+
+
+### More examples
+
+Build Azure Rocky8 images:
+```
+# Build rocky8 Azure x86_64 images:
+export NAME="Rocky-8-Azure-Base-8.10-$(date +"%Y%m%d").x86_64
+export BOOT_ISO=${HOME}/Rocky-8-latest-x86_64-boot.iso
+export KS=../Rocky-8-Azure-Base.ks
+
+livemedia-creator  --ks ${KS}  --project "${NAME}" \
+--releasever "8" --make-disk --qcow2 --image-type qcow2 \
+--image-name ${NAME}.qcow2 --iso ${BOOT_ISO}  \
+--kernel-args "inst.nosave=all" --ram 4096   \
+--vcpus 2 --virt-uefi  --nomacboot --volid "livebuild" \
+--logfile ./${NAME}_logs/livemedia.log --resultdir ${NAME}
+
+
+# And the LVM variant:
+export NAME="Rocky-8-Azure-LVM-8.10-$(date +"%Y%m%d").x86_64
+export BOOT_ISO=${HOME}/Rocky-8-latest-x86_64-boot.iso
+export KS=../Rocky-8-Azure-LVM.ks
+
+livemedia-creator  --ks ${KS}  --project "${NAME}" \
+--releasever "8" --make-disk --qcow2 --image-type qcow2 \
+--image-name ${NAME}.qcow2 --iso ${BOOT_ISO}  \
+--kernel-args "inst.nosave=all" --ram 4096   \
+--vcpus 2 --virt-uefi  --nomacboot --volid "livebuild" \
+--logfile ./${NAME}_logs/livemedia.log --resultdir ${NAME}
+```
